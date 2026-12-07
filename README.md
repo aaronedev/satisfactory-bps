@@ -28,14 +28,16 @@ not what the code does. Then build and run `verify.ts` until it prints `PASS`. A
 - `paths`: directed flows by class, port and z, e.g. lower overflow `Output3@z300` reaches upper
   `Input1@z1100`, each target fed once; `count` fixes the number of sources.
 - `openPorts`: exact number of unconnected belt ports.
+- `allowUnmodeled`: let links to a class missing from `ports.json` pass unchecked (default: fail).
 
 Without a spec the physical checks still run: every reference resolves, every link is
-symmetric, joins an output to an input and its two ports meet (<= 2 cm, facing each other), no
-duplicate entities, and the footprint fits `designerDimension` (8 m per unit). Port positions of
+symmetric, joins an output to an input and its two ports meet (<= 2 cm, facing each other), a
+lift's two ports use different ends, no duplicate entities, and entity origins, belt points and
+lift ends fit `designerDimension` (8 m per unit). Port positions of
 splitters and machines come from `scripts/ports.json`, learned from belt endpoints in blueprints
 the game built; lift ends may sit 0 to 300 behind the port they feed, as the game builds them.
-144 of the 187 in-game blueprints pass with no spec; the rest are compact designs that clip
-lifts into splitters on purpose.
+143 of the 187 in-game blueprints pass with no spec; the rest are compact designs that clip
+lifts into splitters on purpose, or use classes `ports.json` cannot learn (lift mergers).
 
 This is offline evidence. It does not prove the game accepts the blueprint: load it in the
 blueprint designer for that.

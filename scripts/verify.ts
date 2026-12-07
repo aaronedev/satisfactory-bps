@@ -12,7 +12,8 @@
 //             lifts must share their joined end
 //   overlap   no two entities of one class share position, rotation and shape
 //   support   spec.supported classes stand on a foundation top (machines sit on the floor below)
-//   designer  bounding box of entity positions fits header.designerDimension (8 m per unit)
+//   designer  bounding box of entity origins, belt points and lift ends fits
+//             header.designerDimension (8 m per unit)
 //   spec      counts, levels, directed paths and open-port count from the spec
 //
 // Port poses: belts from mSplineData (Any0 = start, Any1 = end); lifts at the actor (Any0) and
@@ -24,7 +25,7 @@ import { readBlueprint, BP_DIR } from './bp.ts';
 
 type V = { x: number; y: number; z: number };
 type Q = V & { w: number };
-type Pose = { p: V; f: V; lift?: V };
+type Pose = { p: V; f: V; lift?: V; end?: number };
 type PortTable = Record<string, { pos: V[]; face: V }>;
 
 const TOL = 2;
@@ -86,9 +87,9 @@ function portPoses(ent: any, port: string, table: PortTable): Pose[] | null {
     // Either end may carry either port (top-down builds swap them). The game leaves the end
     // flush with, or 100, 200 or 300 behind the port it feeds.
     const ends = Object.values(liftEnds(ent));
-    return ends.flatMap(e => {
+    return ends.flatMap((e, end) => {
       const f = rot(e.q, { x: 1, y: 0, z: 0 });
-      return LIFT_REACH.map(d => ({ p: add(e.p, scale(f, d)), f, lift: e.p }));
+      return LIFT_REACH.map(d => ({ p: add(e.p, scale(f, d)), f, lift: e.p, end }));
     });
   }
   const k = table[`${c}.${port}`];
@@ -149,6 +150,7 @@ type Spec = {
   supported?: string[];
   paths?: { from: Sel; to: Sel; count?: number }[];
   openPorts?: number;
+  allowUnmodeled?: boolean; // let links to classes missing from ports.json pass unchecked
 };
 type Sel = { class: string; port: string; z?: number };
 
@@ -174,6 +176,8 @@ function verify(spec: Spec) {
   // links
   const open: string[] = [];
   const done = new Set<string>();
+  const liftEnd = new Map<string, number>(); // lift port -> end (0 bottom, 1 top) it matched
+  const useEnd = (comp: string, pose: Pose) => { if (pose.end !== undefined) liftEnd.set(comp, pose.end); };
   for (const o of bp.objects) {
     if (!isConveyorPort(o)) continue;
     const cc = o.properties?.mConnectedComponent?.value?.pathName;
@@ -187,10 +191,16 @@ function verify(spec: Spec) {
     const ra = role(cls(ea), portOf(a)), rb = role(cls(eb), portOf(cc));
     if (ra && rb && ra === rb) fail('links', `${ra}->${rb} (flow direction) ${label}`);
     const pa = portPoses(ea, portOf(a), table), pb = portPoses(eb, portOf(cc), table);
-    if (!pa || !pb) { notes.push(`no port model for ${!pa ? cls(ea) + '.' + portOf(a) : cls(eb) + '.' + portOf(cc)}; geometry unchecked`); continue; }
+    if (!pa || !pb) {
+      const m = `no port model for ${!pa ? cls(ea) + '.' + portOf(a) : cls(eb) + '.' + portOf(cc)}; geometry unchecked (run --learn)`;
+      if (spec.allowUnmodeled) notes.push(m); else fail('links', `${label}: ${m}`);
+      continue;
+    }
     if (pa[0].lift && pb[0].lift) { // lifts joined through a passthrough share an end
-      const d = Math.min(...pa.flatMap(x => pb.map(y => len(sub(x.lift!, y.lift!)))));
-      if (d > TOL) fail('links', `${label}: joined lift ends ${r1(d)} cm apart`);
+      let j = { d: Infinity, a: pa[0], b: pb[0] };
+      for (const x of pa) for (const y of pb) { const d = len(sub(x.lift!, y.lift!)); if (d < j.d) j = { d, a: x, b: y }; }
+      if (j.d > TOL) fail('links', `${label}: joined lift ends ${r1(j.d)} cm apart`);
+      useEnd(a, j.a); useEnd(cc, j.b);
       continue;
     }
     let best = { d: Infinity, ang: -2, a: pa[0], b: pb[0] };
@@ -198,8 +208,15 @@ function verify(spec: Spec) {
       const d = len(sub(x.p, y.p)), ang = -dot(x.f, y.f);
       if (d < best.d - 0.01 || (Math.abs(d - best.d) < 0.01 && ang > best.ang)) best = { d, ang, a: x, b: y };
     }
+    useEnd(a, best.a); useEnd(cc, best.b);
     if (best.d > TOL || best.ang < 0.998)
       fail('links', `${label}: gap ${r1(best.d)} cm, facing off ${r1(Math.acos(Math.max(-1, Math.min(1, best.ang))) * 180 / Math.PI)} deg; ${fmt(best.a.p)} vs ${fmt(best.b.p)}`);
+  }
+
+  // a lift carries items from one end to the other: its two ports must use different ends
+  for (const e of ents.filter((e: any) => isLift(cls(e)))) {
+    const a0 = liftEnd.get(`${e.instanceName}.ConveyorAny0`), a1 = liftEnd.get(`${e.instanceName}.ConveyorAny1`);
+    if (a0 !== undefined && a0 === a1) fail('links', `${short(e.instanceName)}: both ports attach at its ${a0 ? 'top' : 'bottom'} end`);
   }
 
   // overlap
@@ -213,22 +230,31 @@ function verify(spec: Spec) {
   }
 
   // support: a foundation (Build_Foundation*_<w>x<h>*) whose top equals the entity's z and whose
-  // footprint (w m square) contains its x,y
+  // footprint (w m square, in the foundation's own frame) contains its x,y
   const founds = ents.map((e: any) => {
     const m = cls(e).match(/^Build_Foundation[A-Za-z_]*?_(\d+)x(\d+)/) ?? (cls(e) === 'Build_FoundationGlass_01_C' ? [0, '8', '1'] : null);
     return m && { e, half: Number(m[1]) * 50, top: e.transform.translation.z + Number(m[2]) * 50 };
   }).filter(Boolean);
   for (const c of spec.supported ?? []) for (const e of ents.filter((e: any) => cls(e) === c)) {
     const t = e.transform.translation;
-    const ok = founds.some((f: any) => Math.abs(f.top - t.z) < TOL
-      && Math.abs(f.e.transform.translation.x - t.x) <= f.half + TOL && Math.abs(f.e.transform.translation.y - t.y) <= f.half + TOL);
+    const ok = founds.some((f: any) => {
+      if (Math.abs(f.top - t.z) >= TOL) return false;
+      const l = rot(inv(f.e.transform.rotation), sub(t, f.e.transform.translation));
+      return Math.abs(l.x) <= f.half + TOL && Math.abs(l.y) <= f.half + TOL;
+    });
     if (!ok) fail('support', `${short(e.instanceName)} at ${fmt(t)} stands on no foundation`);
   }
 
-  // designer
+  // designer: entity origins plus belt spline points and lift ends (building sizes unknown)
   const dim = bp.header.designerDimension;
+  const extent: V[] = ents.flatMap((e: any) => {
+    const c = cls(e), T = e.transform;
+    if (isBelt(c)) return e.properties.mSplineData.values.map((p: any) => add(T.translation, rot(T.rotation, p.properties.Location.value)));
+    if (isLift(c)) return Object.values(liftEnds(e)).map(x => x.p);
+    return [T.translation];
+  });
   for (const ax of ['x', 'y', 'z'] as const) {
-    const vs = ents.map((e: any) => e.transform.translation[ax]);
+    const vs = extent.map(v => v[ax]);
     const span = Math.max(...vs) - Math.min(...vs);
     if (span > dim[ax] * 800 + TOL) fail('designer', `${ax} span ${r1(span)} cm > designer ${dim[ax] * 800} cm`);
   }
