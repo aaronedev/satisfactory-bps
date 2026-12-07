@@ -44,15 +44,19 @@ const cases: [string, string, ((bp: any) => void) | null][] = [
     d.instanceName = c.instanceName.replace(/\d+$/, '9');
     bp.objects.push(d);
   }],
+  ['two objects share a name', 'refs', bp => {
+    const [a, b] = ents(bp, 'StorageContainerMk2_C');
+    b.instanceName = a.instanceName;
+  }],
   ['riser collapsed to zero height', 'links', bp => {
     riser(bp).properties.mTopTransform.value.properties.Translation.value = { x: 0, y: 0, z: 0 };
   }],
   ['splitter class missing from ports.json', 'links', bp => {
     for (const o of ents(bp, 'ConveyorAttachmentSplitterSmart_C')) o.typePath = o.typePath.replace(/SplitterSmart_C$/, 'SplitterUnknown_C');
   }],
-  ['belt bent 30 m upward', 'designer', bp => {
+  ['belt bent 50 m upward', 'designer', bp => {
     const b = ents(bp, 'ConveyorBeltMk4_C')[0], pts = b.properties.mSplineData.values;
-    pts[pts.length - 1].properties.Location.value.z += 3000;
+    pts[pts.length - 1].properties.Location.value.z += 5000;
   }],
   ['upper module raised 30 m', 'designer', bp => {
     for (const o of bp.objects) if (o.type === 'SaveEntity' && o.transform.translation.z >= 1000) o.transform.translation.z += 3000;

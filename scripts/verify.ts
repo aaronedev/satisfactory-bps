@@ -3,6 +3,7 @@
 //
 // Usage:
 //   node scripts/verify.ts <spec.json>          check a blueprint against its spec (exit 1 on failure)
+//   node scripts/verify.ts --bp <name> [dir]    physical checks only, no spec
 //   node scripts/verify.ts --learn [dir]        relearn scripts/ports.json from in-game blueprints
 //
 // Checks:
@@ -12,8 +13,8 @@
 //             lifts must share their joined end
 //   overlap   no two entities of one class share position, rotation and shape
 //   support   spec.supported classes stand on a foundation top (machines sit on the floor below)
-//   designer  bounding box of entity origins, belt points and lift ends fits
-//             header.designerDimension (8 m per unit)
+//   designer  building origins and foundation corners fit header.designerDimension (8 m per
+//             unit); belt points and lift ends may overhang it by 200
 //   spec      counts, levels, directed paths and open-port count from the spec
 //
 // Port poses: belts from mSplineData (Any0 = start, Any1 = end); lifts at the actor (Any0) and
@@ -30,6 +31,7 @@ type PortTable = Record<string, { pos: V[]; face: V }>;
 
 const TOL = 2;
 const LIFT_REACH = [0, 100, 200, 300];
+const CONVEYOR_OVERHANG = 200; // in-game blueprints overhang the designer by up to 140
 const PORTS_FILE = path.join(import.meta.dirname, 'ports.json');
 const PRE = 'Persistent_Level:PersistentLevel.';
 
@@ -133,8 +135,10 @@ function learn(dir: string) {
   for (const [key, m] of [...votes].sort()) {
     const all = [...m.values()].sort((a, b) => b.n - a.n);
     const face = all[0].face;
-    // keep positions the game produced at least twice with the dominant facing
-    const pos = all.filter(v => v.n >= 2 && JSON.stringify(v.face) === JSON.stringify(face)).map(v => v.pos);
+    // keep positions with the dominant facing that the game produced at least twice and in at
+    // least 5% of cases; rarer ones are clipping or misplaced builds
+    const min = Math.max(2, all[0].n * 0.05);
+    const pos = all.filter(v => v.n >= min && JSON.stringify(v.face) === JSON.stringify(face)).map(v => v.pos);
     table[key] = { pos: pos.length ? pos : [all[0].pos], face };
   }
   fs.writeFileSync(PORTS_FILE, JSON.stringify(table, null, 1) + '\n');
@@ -171,11 +175,20 @@ function verify(spec: Spec) {
       fail('refs', `${short(owner)} -> missing ${short(v.pathName)}`);
     for (const x of Object.values(v)) walk(x, owner);
   };
-  for (const o of bp.objects) { walk(o.properties, o.instanceName); for (const c of o.components ?? []) if (!by.has(c.pathName)) fail('refs', `${short(o.instanceName)} lists missing component ${short(c.pathName)}`); }
+  const names = new Set<string>();
+  for (const o of bp.objects) {
+    if (names.has(o.instanceName)) fail('refs', `duplicate name ${short(o.instanceName)}`);
+    names.add(o.instanceName);
+    walk(o.properties, o.instanceName);
+    for (const c of o.components ?? []) if (!by.has(c.pathName)) fail('refs', `${short(o.instanceName)} lists missing component ${short(c.pathName)}`);
+    if (o.type !== 'SaveEntity' && o.parentEntityName && !by.has(o.parentEntityName))
+      fail('refs', `${short(o.instanceName)} belongs to missing ${short(o.parentEntityName)}`);
+  }
 
   // links
   const open: string[] = [];
   const done = new Set<string>();
+  let links = 0;
   const liftEnd = new Map<string, number>(); // lift port -> end (0 bottom, 1 top) it matched
   const useEnd = (comp: string, pose: Pose) => { if (pose.end !== undefined) liftEnd.set(comp, pose.end); };
   for (const o of bp.objects) {
@@ -183,9 +196,12 @@ function verify(spec: Spec) {
     const cc = o.properties?.mConnectedComponent?.value?.pathName;
     if (!cc) { open.push(o.instanceName); continue; }
     if (done.has(o.instanceName)) continue;
-    done.add(o.instanceName); done.add(cc);
     const a = o.instanceName, label = `${short(a)} <-> ${short(cc)}`;
+    done.add(a);
     if (by.get(cc)?.properties?.mConnectedComponent?.value?.pathName !== a) { fail('links', `asymmetric ${label}`); continue; }
+    done.add(cc);
+    if (!isConveyorPort(by.get(cc))) { fail('links', `${label}: target is not a conveyor port`); continue; }
+    links++;
     const ea = by.get(entOf(a)), eb = by.get(entOf(cc));
     if (!ea || !eb) { fail('links', `no entity for ${label}`); continue; }
     const ra = role(cls(ea), portOf(a)), rb = role(cls(eb), portOf(cc));
@@ -245,18 +261,29 @@ function verify(spec: Spec) {
     if (!ok) fail('support', `${short(e.instanceName)} at ${fmt(t)} stands on no foundation`);
   }
 
-  // designer: entity origins plus belt spline points and lift ends (building sizes unknown)
+  // designer: building origins and foundation corners must fit the designer (other building
+  // sizes unknown); belt spline points and lift ends may overhang by CONVEYOR_OVERHANG, as in
+  // blueprints the game built
   const dim = bp.header.designerDimension;
-  const extent: V[] = ents.flatMap((e: any) => {
+  const conveyor = (e: any): V[] => {
     const c = cls(e), T = e.transform;
     if (isBelt(c)) return e.properties.mSplineData.values.map((p: any) => add(T.translation, rot(T.rotation, p.properties.Location.value)));
     if (isLift(c)) return Object.values(liftEnds(e)).map(x => x.p);
+    return [];
+  };
+  const solid: V[] = ents.filter((e: any) => !isBelt(cls(e)) && !isLift(cls(e))).flatMap((e: any) => {
+    const T = e.transform;
+    const f = founds.find((f: any) => f.e === e);
+    if (f) return [[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([sx, sy]) =>
+      add(T.translation, rot(T.rotation, { x: sx * f.half, y: sy * f.half, z: 0 })));
     return [T.translation];
   });
+  const all = [...solid, ...ents.flatMap(conveyor)];
   for (const ax of ['x', 'y', 'z'] as const) {
-    const vs = extent.map(v => v[ax]);
-    const span = Math.max(...vs) - Math.min(...vs);
-    if (span > dim[ax] * 800 + TOL) fail('designer', `${ax} span ${r1(span)} cm > designer ${dim[ax] * 800} cm`);
+    const span = (vs: V[]) => vs.length ? Math.max(...vs.map(v => v[ax])) - Math.min(...vs.map(v => v[ax])) : 0;
+    const max = dim[ax] * 800, s = span(solid), a = span(all);
+    if (s > max + TOL) fail('designer', `${ax} span of buildings ${r1(s)} cm > designer ${max} cm`);
+    else if (a > max + CONVEYOR_OVERHANG + TOL) fail('designer', `${ax} span with conveyors ${r1(a)} cm > designer ${max} + ${CONVEYOR_OVERHANG} cm`);
   }
 
   // spec: counts, levels
@@ -270,7 +297,8 @@ function verify(spec: Spec) {
   }
 
   // spec: directed paths. From each selected source port, follow connections through belts,
-  // lifts and splitters/mergers (any input -> any output) and require each to reach a target.
+  // lifts and splitters/mergers (any input -> any output). Each source must reach exactly one
+  // target and each target must be reached by exactly one source.
   const transit = (c: string) => isBelt(c) || isLift(c) || /^Build_ConveyorAttachment/.test(c);
   const select = (s: Sel) => ents.filter((e: any) => cls(e) === s.class && (s.z === undefined || Math.abs(e.transform.translation.z - s.z) < TOL))
     .map((e: any) => `${e.instanceName}.${s.port}`).filter((n: string) => by.has(n));
@@ -279,36 +307,39 @@ function verify(spec: Spec) {
     const what = `${p.from.class}.${p.from.port}${p.from.z !== undefined ? '@z' + p.from.z : ''} -> ${p.to.class}.${p.to.port}${p.to.z !== undefined ? '@z' + p.to.z : ''}`;
     if (p.count !== undefined && froms.length !== p.count) fail('spec', `path ${what}: ${froms.length} sources, want ${p.count}`);
     if (!froms.length) { fail('spec', `path ${what}: no source port`); continue; }
-    const reached = new Set<string>();
+    const feeders = new Map<string, string[]>();
     for (const f of froms) {
-      const queue = [f], visited = new Set<string>();
-      let hit: string | null = null;
-      while (queue.length && !hit) {
+      const queue = [f], visited = new Set<string>(), hits = new Set<string>();
+      while (queue.length) {
         const out = queue.shift()!;
         if (visited.has(out)) continue;
         visited.add(out);
         const inn = by.get(out)?.properties?.mConnectedComponent?.value?.pathName;
-        if (!inn) continue;
-        if (tos.has(inn)) { hit = inn; break; }
-        const e = by.get(entOf(inn));
-        if (!e || !transit(cls(e)) || role(cls(e), portOf(inn)) !== 'in') continue;
+        const e = inn && by.get(entOf(inn));
+        if (!e || role(cls(e), portOf(inn)) !== 'in') continue;
+        if (tos.has(inn)) { hits.add(inn); continue; }
+        if (!transit(cls(e))) continue;
         for (const c of e.components ?? []) if (role(cls(e), portOf(c.pathName)) === 'out') queue.push(c.pathName);
       }
-      if (!hit) fail('spec', `path ${what}: ${short(f)} reaches no target`);
-      else if (reached.has(hit)) fail('spec', `path ${what}: ${short(hit)} fed twice`);
-      else reached.add(hit);
+      if (hits.size !== 1) fail('spec', `path ${what}: ${short(f)} reaches ${hits.size} targets, want 1`);
+      for (const h of hits) feeders.set(h, [...(feeders.get(h) ?? []), f]);
+    }
+    for (const t of tos) {
+      const n = feeders.get(t)?.length ?? 0;
+      if (n !== 1) fail('spec', `path ${what}: ${short(t)} fed by ${n} sources, want 1`);
     }
   }
   if (spec.openPorts !== undefined && open.length !== spec.openPorts)
     fail('spec', `open ports ${open.length}, want ${spec.openPorts}`);
 
   for (const n of new Set(notes)) console.log(`note: ${n}`);
-  console.log(`${spec.blueprint}: ${ents.length} entities, ${done.size / 2} links, ${open.length} open ports`);
+  console.log(`${spec.blueprint}: ${ents.length} entities, ${links} links, ${open.length} open ports`);
   if (fails.length) { console.log(`FAIL (${fails.length})\n  ` + fails.join('\n  ')); process.exitCode = 1; }
   else console.log('PASS');
 }
 
 const args = process.argv.slice(2);
 if (args[0] === '--learn') learn(args[1] ?? BP_DIR);
+else if (args[0] === '--bp' && args[1]) verify({ blueprint: args[1], dir: args[2] });
 else if (args[0]) verify(JSON.parse(fs.readFileSync(args[0], 'utf8')));
-else { console.error('usage: node scripts/verify.ts <spec.json> | --learn [dir]'); process.exitCode = 2; }
+else { console.error('usage: node scripts/verify.ts <spec.json> | --bp <name> [dir] | --learn [dir]'); process.exitCode = 2; }
