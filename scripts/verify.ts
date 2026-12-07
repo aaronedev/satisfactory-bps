@@ -249,7 +249,7 @@ function verify(spec: Spec) {
   // footprint (w m square, in the foundation's own frame) contains its x,y
   const founds = ents.map((e: any) => {
     const m = cls(e).match(/^Build_Foundation[A-Za-z_]*?_(\d+)x(\d+)/) ?? (cls(e) === 'Build_FoundationGlass_01_C' ? [0, '8', '1'] : null);
-    return m && { e, half: Number(m[1]) * 50, top: e.transform.translation.z + Number(m[2]) * 50 };
+    return m && { e, half: Number(m[1]) * 50, halfZ: Number(m[2]) * 50, top: e.transform.translation.z + Number(m[2]) * 50 };
   }).filter(Boolean);
   for (const c of spec.supported ?? []) for (const e of ents.filter((e: any) => cls(e) === c)) {
     const t = e.transform.translation;
@@ -274,8 +274,8 @@ function verify(spec: Spec) {
   const solid: V[] = ents.filter((e: any) => !isBelt(cls(e)) && !isLift(cls(e))).flatMap((e: any) => {
     const T = e.transform;
     const f = founds.find((f: any) => f.e === e);
-    if (f) return [[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([sx, sy]) =>
-      add(T.translation, rot(T.rotation, { x: sx * f.half, y: sy * f.half, z: 0 })));
+    if (f) return [-1, 1].flatMap(sx => [-1, 1].flatMap(sy => [-1, 1].map(sz =>
+      add(T.translation, rot(T.rotation, { x: sx * f.half, y: sy * f.half, z: sz * f.halfZ })))));
     return [T.translation];
   });
   const all = [...solid, ...ents.flatMap(conveyor)];
