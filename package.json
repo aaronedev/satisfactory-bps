@@ -1,0 +1,9 @@
+{
+  "name": "satisfactory-blueprints",
+  "private": true,
+  "type": "module",
+  "description": "Programmatic editing of Satisfactory blueprints via @etothepii/satisfactory-file-parser",
+  "dependencies": {
+    "@etothepii/satisfactory-file-parser": "4.1.2"
+  }
+}
