@@ -10,9 +10,37 @@ node scripts/dump.ts "<name>"                 # blueprint -> out/<name>.json
 node scripts/roundtrip.ts "<name>"            # parse -> write -> parse must match
 node scripts/check.ts "<name>" [dir]          # dangling/asymmetric links, open ports
 node scripts/stack-central-storage.ts [dir]   # builds "Totals Central Storage x2"
+node scripts/verify.ts specs/<spec>.json      # physical + spec check, exit 1 on failure
+node scripts/verify-selftest.ts               # every verify check must catch its mutation
+node scripts/verify.ts --learn [dir]          # relearn scripts/ports.json from in-game blueprints
 ```
+
+## Verifying a generated blueprint
+
+Write the spec from the request **before** writing the generator, so it states what was asked,
+not what the code does. Then build and run `verify.ts` until it prints `PASS`. A spec
+(`specs/totals-central-storage-x2.json` is the example) holds:
+
+- `blueprint`, `dir`: what to read; `_request`: the request in one sentence.
+- `counts`: entities per class. `levels`: the exact set of z values per class, which proves
+  layers exist and nothing was left on a dropped floor.
+- `supported`: classes that must stand on a foundation top (catches floating upper layers).
+- `paths`: directed flows by class, port and z, e.g. lower overflow `Output3@z300` reaches upper
+  `Input1@z1100`, each target fed once; `count` fixes the number of sources.
+- `openPorts`: exact number of unconnected belt ports.
+
+Without a spec the physical checks still run: every reference resolves, every link is
+symmetric, joins an output to an input and its two ports meet (<= 2 cm, facing each other), no
+duplicate entities, and the footprint fits `designerDimension` (8 m per unit). Port positions of
+splitters and machines come from `scripts/ports.json`, learned from belt endpoints in blueprints
+the game built; lift ends may sit 0 to 300 behind the port they feed, as the game builds them.
+144 of the 187 in-game blueprints pass with no spec; the rest are compact designs that clip
+lifts into splitters on purpose.
+
+This is offline evidence. It does not prove the game accepts the blueprint: load it in the
+blueprint designer for that.
 
 Blueprints are read from the `desertDwellerz` blueprint folder (`scripts/bp.ts`, `BP_DIR`).
 Connections are `mConnectedComponent` on both `FGFactoryConnectionComponent`s; belt geometry is
-`mSplineData` in actor-local cm; lifts use `mTopTransform` relative to the actor. Ports sit 200 in
-front of a lift and 100 out from a splitter's center.
+`mSplineData` in actor-local cm; lifts use `mTopTransform` relative to the actor. Ports sit 100
+out from a splitter's center; a lift end sits 0 to 300 behind the port it feeds.
