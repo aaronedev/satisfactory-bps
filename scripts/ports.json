@@ -1,0 +1,736 @@
+{
+ "Build_AssemblerMk1_C.Input0": {
+  "pos": [
+   {
+    "x": 200,
+    "y": -600,
+    "z": 100
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": -1,
+   "z": 0
+  }
+ },
+ "Build_AssemblerMk1_C.Input1": {
+  "pos": [
+   {
+    "x": -200,
+    "y": -600,
+    "z": 100
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": -1,
+   "z": 0
+  }
+ },
+ "Build_AssemblerMk1_C.Output0": {
+  "pos": [
+   {
+    "x": 0,
+    "y": 500,
+    "z": 100
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": 1,
+   "z": 0
+  }
+ },
+ "Build_Blender_C.Input0": {
+  "pos": [
+   {
+    "x": 200,
+    "y": -700,
+    "z": 100
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": -1,
+   "z": 0
+  }
+ },
+ "Build_Blender_C.Input1": {
+  "pos": [
+   {
+    "x": 600,
+    "y": -700,
+    "z": 100
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": -1,
+   "z": 0
+  }
+ },
+ "Build_Blender_C.Output1": {
+  "pos": [
+   {
+    "x": -200,
+    "y": 700,
+    "z": 100
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": 1,
+   "z": 0
+  }
+ },
+ "Build_ConstructorMk1_C.Input0": {
+  "pos": [
+   {
+    "x": 0,
+    "y": -300,
+    "z": 100
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": -1,
+   "z": 0
+  }
+ },
+ "Build_ConstructorMk1_C.Output0": {
+  "pos": [
+   {
+    "x": 0,
+    "y": 300,
+    "z": 100
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": 1,
+   "z": 0
+  }
+ },
+ "Build_Converter_C.Input0": {
+  "pos": [
+   {
+    "x": -200,
+    "y": -680,
+    "z": 100
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": -1,
+   "z": 0
+  }
+ },
+ "Build_Converter_C.Input1": {
+  "pos": [
+   {
+    "x": 200,
+    "y": -680,
+    "z": 100
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": -1,
+   "z": 0
+  }
+ },
+ "Build_Converter_C.Output0": {
+  "pos": [
+   {
+    "x": 200,
+    "y": 660,
+    "z": 100
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": 1,
+   "z": 0
+  }
+ },
+ "Build_ConveyorAttachmentMergerLift_C.Input1": {
+  "pos": [
+   {
+    "x": 0,
+    "y": -100,
+    "z": 0
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": -1,
+   "z": 0
+  }
+ },
+ "Build_ConveyorAttachmentMerger_C.InPut3": {
+  "pos": [
+   {
+    "x": 0,
+    "y": -100,
+    "z": 0
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": -1,
+   "z": 0
+  }
+ },
+ "Build_ConveyorAttachmentMerger_C.Input1": {
+  "pos": [
+   {
+    "x": -100,
+    "y": 0,
+    "z": 0
+   },
+   {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   }
+  ],
+  "face": {
+   "x": -1,
+   "y": 0,
+   "z": 0
+  }
+ },
+ "Build_ConveyorAttachmentMerger_C.Input2": {
+  "pos": [
+   {
+    "x": 0,
+    "y": 100,
+    "z": 0
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": 1,
+   "z": 0
+  }
+ },
+ "Build_ConveyorAttachmentMerger_C.Input3": {
+  "pos": [
+   {
+    "x": 0,
+    "y": -100,
+    "z": 0
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": -1,
+   "z": 0
+  }
+ },
+ "Build_ConveyorAttachmentMerger_C.Output1": {
+  "pos": [
+   {
+    "x": 100,
+    "y": 0,
+    "z": 0
+   },
+   {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   }
+  ],
+  "face": {
+   "x": 1,
+   "y": 0,
+   "z": 0
+  }
+ },
+ "Build_ConveyorAttachmentSplitterProgrammable_C.Input1": {
+  "pos": [
+   {
+    "x": -100,
+    "y": 0,
+    "z": 0
+   }
+  ],
+  "face": {
+   "x": -1,
+   "y": 0,
+   "z": 0
+  }
+ },
+ "Build_ConveyorAttachmentSplitterProgrammable_C.Output1": {
+  "pos": [
+   {
+    "x": 100,
+    "y": 0,
+    "z": 0
+   }
+  ],
+  "face": {
+   "x": 1,
+   "y": 0,
+   "z": 0
+  }
+ },
+ "Build_ConveyorAttachmentSplitterProgrammable_C.Output2": {
+  "pos": [
+   {
+    "x": 0,
+    "y": 100,
+    "z": 0
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": 1,
+   "z": 0
+  }
+ },
+ "Build_ConveyorAttachmentSplitterProgrammable_C.Output3": {
+  "pos": [
+   {
+    "x": 0,
+    "y": -100,
+    "z": 0
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": -1,
+   "z": 0
+  }
+ },
+ "Build_ConveyorAttachmentSplitterSmart_C.Input1": {
+  "pos": [
+   {
+    "x": -100,
+    "y": 0,
+    "z": 0
+   }
+  ],
+  "face": {
+   "x": -1,
+   "y": 0,
+   "z": 0
+  }
+ },
+ "Build_ConveyorAttachmentSplitterSmart_C.Output1": {
+  "pos": [
+   {
+    "x": 100,
+    "y": 0,
+    "z": 0
+   }
+  ],
+  "face": {
+   "x": 1,
+   "y": 0,
+   "z": 0
+  }
+ },
+ "Build_ConveyorAttachmentSplitterSmart_C.Output2": {
+  "pos": [
+   {
+    "x": 0,
+    "y": 100,
+    "z": 0
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": 1,
+   "z": 0
+  }
+ },
+ "Build_ConveyorAttachmentSplitterSmart_C.Output3": {
+  "pos": [
+   {
+    "x": 0,
+    "y": -100,
+    "z": 0
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": -1,
+   "z": 0
+  }
+ },
+ "Build_ConveyorAttachmentSplitter_C.Input1": {
+  "pos": [
+   {
+    "x": -100,
+    "y": 0,
+    "z": 0
+   },
+   {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   }
+  ],
+  "face": {
+   "x": -1,
+   "y": 0,
+   "z": 0
+  }
+ },
+ "Build_ConveyorAttachmentSplitter_C.Output1": {
+  "pos": [
+   {
+    "x": 100,
+    "y": 0,
+    "z": 0
+   },
+   {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   }
+  ],
+  "face": {
+   "x": 1,
+   "y": 0,
+   "z": 0
+  }
+ },
+ "Build_ConveyorAttachmentSplitter_C.Output2": {
+  "pos": [
+   {
+    "x": 0,
+    "y": 100,
+    "z": 0
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": 1,
+   "z": 0
+  }
+ },
+ "Build_ConveyorAttachmentSplitter_C.Output3": {
+  "pos": [
+   {
+    "x": 0,
+    "y": -100,
+    "z": 0
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": -1,
+   "z": 0
+  }
+ },
+ "Build_FoundryMk1_C.Input0": {
+  "pos": [
+   {
+    "x": 200,
+    "y": -300,
+    "z": 100
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": -1,
+   "z": 0
+  }
+ },
+ "Build_FoundryMk1_C.Input1": {
+  "pos": [
+   {
+    "x": -200,
+    "y": -300,
+    "z": 100
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": -1,
+   "z": 0
+  }
+ },
+ "Build_FoundryMk1_C.Output2": {
+  "pos": [
+   {
+    "x": -200,
+    "y": 200,
+    "z": 100
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": 1,
+   "z": 0
+  }
+ },
+ "Build_GeneratorCoal_C.Input0": {
+  "pos": [
+   {
+    "x": 200,
+    "y": 1100,
+    "z": 100
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": 1,
+   "z": 0
+  }
+ },
+ "Build_ManufacturerMk1_C.Input0": {
+  "pos": [
+   {
+    "x": 600,
+    "y": -875,
+    "z": 100
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": -1,
+   "z": 0
+  }
+ },
+ "Build_ManufacturerMk1_C.Input3": {
+  "pos": [
+   {
+    "x": -600,
+    "y": -875,
+    "z": 100
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": -1,
+   "z": 0
+  }
+ },
+ "Build_OilRefinery_C.Input0": {
+  "pos": [
+   {
+    "x": 200,
+    "y": 900,
+    "z": 100
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": 1,
+   "z": 0
+  }
+ },
+ "Build_OilRefinery_C.Output1": {
+  "pos": [
+   {
+    "x": 200,
+    "y": -900,
+    "z": 100
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": -1,
+   "z": 0
+  }
+ },
+ "Build_Packager_C.Input0": {
+  "pos": [
+   {
+    "x": 0,
+    "y": -300,
+    "z": 100
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": -1,
+   "z": 0
+  }
+ },
+ "Build_Packager_C.Output1": {
+  "pos": [
+   {
+    "x": 0,
+    "y": 300,
+    "z": 100
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": 1,
+   "z": 0
+  }
+ },
+ "Build_ResourceSink_C.Input0": {
+  "pos": [
+   {
+    "x": 0,
+    "y": 500,
+    "z": 100
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": 1,
+   "z": 0
+  }
+ },
+ "Build_SmelterMk1_C.Input0": {
+  "pos": [
+   {
+    "x": 0,
+    "y": -300,
+    "z": 100
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": -1,
+   "z": 0
+  }
+ },
+ "Build_SmelterMk1_C.Output2": {
+  "pos": [
+   {
+    "x": 0,
+    "y": 200,
+    "z": 100
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": 1,
+   "z": 0
+  }
+ },
+ "Build_StorageContainerMk1_C.Input0": {
+  "pos": [
+   {
+    "x": 0,
+    "y": -400,
+    "z": 100
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": -1,
+   "z": 0
+  }
+ },
+ "Build_StorageContainerMk2_C.Input0": {
+  "pos": [
+   {
+    "x": 0,
+    "y": -400,
+    "z": 100
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": -1,
+   "z": 0
+  }
+ },
+ "Build_StorageContainerMk2_C.Input1": {
+  "pos": [
+   {
+    "x": 0,
+    "y": -400,
+    "z": 500
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": -1,
+   "z": 0
+  }
+ },
+ "Build_StorageContainerMk2_C.Output1": {
+  "pos": [
+   {
+    "x": 0,
+    "y": 400,
+    "z": 100
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": 1,
+   "z": 0
+  }
+ },
+ "Build_StorageContainerMk2_C.Output2": {
+  "pos": [
+   {
+    "x": 0,
+    "y": 400,
+    "z": 500
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": 1,
+   "z": 0
+  }
+ },
+ "Build_TruckStation_C.Input1": {
+  "pos": [
+   {
+    "x": 300,
+    "y": -1005,
+    "z": 100
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": -1,
+   "z": 0
+  }
+ },
+ "Build_TruckStation_C.Input2": {
+  "pos": [
+   {
+    "x": 300,
+    "y": -1005,
+    "z": 300
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": -1,
+   "z": 0
+  }
+ },
+ "Build_TruckStation_C.Output0": {
+  "pos": [
+   {
+    "x": -300,
+    "y": -1006,
+    "z": 100
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": -1,
+   "z": 0
+  }
+ },
+ "Build_TruckStation_C.Output1": {
+  "pos": [
+   {
+    "x": -300,
+    "y": -1006,
+    "z": 300
+   }
+  ],
+  "face": {
+   "x": 0,
+   "y": -1,
+   "z": 0
+  }
+ }
+}

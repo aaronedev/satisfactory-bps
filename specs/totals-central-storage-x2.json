@@ -1,0 +1,47 @@
+{
+ "_request": "Two Totals Central Storage Facility modules stacked: the upper one stands on the lower roof; the lower smart splitters' overflow feeds the upper smart splitters' input.",
+ "blueprint": "Totals Central Storage x2",
+ "dir": "out/stacked",
+ "counts": {
+  "Build_StorageContainerMk2_C": 12,
+  "Build_ConveyorAttachmentSplitterSmart_C": 6,
+  "Build_Foundation_ConcretePolished_8x2_2_C": 12,
+  "Build_Foundation_Concrete_8x1_C": 12
+ },
+ "levels": {
+  "Build_Foundation_ConcretePolished_8x2_2_C": [
+   100
+  ],
+  "Build_StorageContainerMk2_C": [
+   200,
+   1000
+  ],
+  "Build_ConveyorAttachmentSplitterSmart_C": [
+   300,
+   1100
+  ],
+  "Build_Foundation_Concrete_8x1_C": [
+   950,
+   1750
+  ]
+ },
+ "supported": [
+  "Build_StorageContainerMk2_C"
+ ],
+ "paths": [
+  {
+   "from": {
+    "class": "Build_ConveyorAttachmentSplitterSmart_C",
+    "port": "Output3",
+    "z": 300
+   },
+   "to": {
+    "class": "Build_ConveyorAttachmentSplitterSmart_C",
+    "port": "Input1",
+    "z": 1100
+   },
+   "count": 3
+  }
+ ],
+ "openPorts": 42
+}
